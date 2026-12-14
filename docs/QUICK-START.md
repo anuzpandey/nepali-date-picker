@@ -113,48 +113,81 @@ new NepaliDatePicker('#date-picker', {
 
 ## Framework Integration
 
+In Vue, React, Svelte or any component framework, wrap the picker in a small
+component that owns its lifecycle:
+
+1. **Mount:** construct against the element from a ref (no id or selector needed).
+2. **Value in:** pass the bound value down with `setDate()`. Setting the date the
+   picker already has does nothing, so it is safe to call on every update.
+3. **Value out:** listen for `nepali-date-change` (or the native `change`) on that element.
+4. **Unmount:** call `destroy()`. It removes the calendar and every listener the picker added.
+
+The examples use an inline calendar inside a `<div>`. For a popup on an
+`<input>`, drop `inline: true` and attach to the input instead.
+
 ### Vue.js
 
 ```vue
-<template>
-  <input id="date-input" v-model="selectedDate" @change="onDateChange">
-</template>
+<script setup>
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import NepaliDatePicker from '@anuz-pandey/nepali-date-picker'
 
-<script>
-export default {
-  data() {
-    return { selectedDate: '' }
-  },
-  methods: {
-    onDateChange(e) {
-      console.log('Selected:', e.target.value);
-    }
-  },
-  mounted() {
-    new NepaliDatePicker('#date-input');
-  }
-}
+const model = defineModel()            // BS 'YYYY-MM-DD', or null
+const el = ref()
+let picker
+
+onMounted(() => {
+  picker = new NepaliDatePicker(el.value, { inline: true, locale: 'en' })
+  picker.setDate(model.value ?? null)
+  el.value.addEventListener('nepali-date-change', () => {
+    model.value = picker.getDate()
+  })
+})
+
+watch(model, value => picker?.setDate(value ?? null))
+onBeforeUnmount(() => picker?.destroy())
 </script>
+
+<template>
+  <div ref="el"></div>
+</template>
 ```
 
 ### React
 
 ```jsx
-function DatePicker() {
-  const [date, setDate] = useState('');
+import { useEffect, useRef } from 'react'
+import NepaliDatePicker from '@anuz-pandey/nepali-date-picker'
+
+function NepaliCalendar({ value, onChange }) {
+  const el = useRef(null)
+  const picker = useRef(null)
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
 
   useEffect(() => {
-    const input = document.getElementById('date-input');
-    new NepaliDatePicker('#date-input');
+    const node = el.current
+    const p = new NepaliDatePicker(node, { inline: true, locale: 'en' })
+    const handle = () => onChangeRef.current(p.getDate())
+    node.addEventListener('nepali-date-change', handle)
+    picker.current = p
+    return () => {
+      node.removeEventListener('nepali-date-change', handle)
+      p.destroy()
+    }
+  }, [])
 
-    input.addEventListener('change', (e) => {
-      setDate(e.target.value);
-    });
-  }, []);
+  useEffect(() => {
+    picker.current.setDate(value ?? null)
+  }, [value])
 
-  return <input id="date-input" value={date} />;
+  return <div ref={el} />
 }
 ```
+
+Options are read when the picker is constructed. To change one that has no
+setter (`darkMode`, `locale`, ...), `destroy()` and construct again. `setMinDate()`
+and `setMaxDate()` update a live picker.
 
 ## Next Steps
 

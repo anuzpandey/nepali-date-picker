@@ -111,7 +111,20 @@ new NepaliDatePicker(selector, {
 ### Instance Methods
 
 ```javascript
+// A selector, an element, or a list of elements (array or NodeList)
 const picker = new NepaliDatePicker('#selector', config);
+const picker = new NepaliDatePicker(inputElement, config);
+
+// Basic mode - the selected date, BS YYYY-MM-DD, or null
+picker.getDate();                       // → '2082-01-15'
+picker.setDate('2082-01-15');           // select it, show its month, fire the events
+picker.setDate(null);                   // clear it
+
+// Show a month without selecting anything. Month is 1-indexed.
+picker.goTo(2082, 9);                   // Poush 2082
+
+// Remove the calendar and every listener the picker added
+picker.destroy();
 
 // Multiple mode - get selected dates
 picker.getSelectedDates();              // → ['2082-01-15', '2082-02-20']
@@ -226,6 +239,39 @@ counts from a 1944 anchor, so the supported window is:
 Anything outside it throws a `RangeError`, at either end and in either direction.
 So do malformed dates, and a BS day its month does not have — `2082-08-30`, say,
 where Mangsir 2082 is only 29 days long.
+
+## Value, view and teardown
+
+These are what a component wrapper in Vue, React or Svelte needs. See
+[Framework Integration](./QUICK-START.md#framework-integration) for complete wrappers.
+
+**`getDate()` / `setDate(date)`** read and write the selection in `'basic'` mode,
+as `YYYY-MM-DD` like `setRange()` (not the picker's `format`; the input still gets
+`format`). The selection follows clicks, footer buttons and `setDate()`. In a
+popup picker it also follows the input: a valid date already in the input when
+the picker is constructed is selected, and so is one typed in. The calendar then
+opens on that month.
+
+`setDate()` behaves like a click: it shows the date's month and fires `input`,
+`change` and `nepali-date-change`. Two exceptions:
+
+- Setting the date the picker already has does nothing and fires nothing, so a
+  wrapper can pass its value down on every render.
+- A date that can't be clicked (outside `minDate`/`maxDate`, or disabled) is
+  refused with a console warning, as is a date the calendar doesn't have.
+
+Outside `'basic'` mode, `getDate()` returns `null` and `setDate()` does nothing.
+Use `getRange()` and `getSelectedDates()` there.
+
+**`goTo(year, month)`** shows a month without touching the selection. `month` is
+1-indexed (1 = Baishakh), like the `YYYY-MM-DD` strings. Called before a popup
+picker's first opening, it picks the month the popup opens on.
+
+**`destroy()`** removes the picker's calendars and the listeners it added, and
+strips the `ap-calendar` / `ap-inline` classes, the `data-ap-*` attribute, and
+any placeholder the picker set. It doesn't touch the input's value or listeners
+you added yourself. A destroyed picker ignores further calls, and you can
+construct a new one on the same element.
 
 ## Range selection
 

@@ -8,6 +8,41 @@ repository at release time, alongside `dist/` and the docs.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.16.0] - 2026-12-15
+
+### Added
+
+- **Construct against an element.** The constructor takes an element or a list
+  of elements as well as a selector, so a framework component can pass its ref
+  instead of minting an id to build a selector from.
+- **`getDate()` / `setDate(date)`** for `'basic'` mode. They read and write the
+  selection as `YYYY-MM-DD`. `setDate()` behaves like a click, but setting the
+  date the picker already has fires nothing, so a wrapper can pass its value
+  down without an echo.
+- **`goTo(year, month)`** shows a month without changing the selection. The
+  month is 1-indexed, like the date strings.
+- **`destroy()`** removes the picker's calendars and the listeners it added, and
+  restores its elements. Until now a picker couldn't be removed, and each one
+  left listeners on `document` for the life of the page.
+
+### Changed
+
+- **A popup picker's selection follows its input** in `'basic'` mode. A valid
+  date already in the input is shown selected, and the calendar opens on its
+  month. A date typed in is picked up on `change`. Before, the input could hold
+  a date while the calendar showed none, and always opened on today. With
+  `setCurrentDate`, today is now shown selected as well as marked.
+
+### Fixed
+
+- **Clicking a day in an inline picker did nothing** unless a popup picker was
+  also on the page. The shared listener that routes day clicks was only
+  registered by popup pickers.
+- **`setMinDate()` / `setMaxDate()` re-rendered the wrong calendars.** They
+  re-rendered every popup picker on the page with this picker's constraints,
+  and never an inline one. They now re-render only their own calendars,
+  inline included, and also when a constraint is removed with `null`.
+
 ## [2.15.0] - 2026-10-17
 
 ### Added

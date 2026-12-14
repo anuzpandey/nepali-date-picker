@@ -10,11 +10,12 @@ export = NepaliDatePicker;
 
 declare class NepaliDatePicker {
     /**
-     * @param selectors A CSS selector string matching the input element(s) to
-     *                  attach to. Pass a selector, not an element.
+     * @param selectors What to attach to: a CSS selector, an element, or a
+     *                  list of elements (an array or a `NodeList`). In a
+     *                  framework, pass the element from a ref.
      * @param config    Optional configuration.
      */
-    constructor(selectors: string, config?: NepaliDatePicker.Options);
+    constructor(selectors: NepaliDatePicker.Target, config?: NepaliDatePicker.Options);
 
     /** Unique id for this instance, useful when debugging several pickers. */
     readonly instanceId: string;
@@ -107,6 +108,47 @@ declare class NepaliDatePicker {
     setRange(start: string | null, end?: string | null): void;
 
     /**
+     * Basic mode: the selected date as a normalised `YYYY-MM-DD` string, or
+     * `null` when nothing is selected. Follows clicks, footer buttons,
+     * {@link setDate}, and a valid date typed into the input.
+     *
+     * Always `null` outside `'basic'` mode — use {@link getRange} or
+     * {@link getSelectedDates} there.
+     */
+    getDate(): string | null;
+
+    /**
+     * Basic mode: select a date, show its month, and write it to the input
+     * with the usual `input`, `change` and `nepali-date-change` events, as if
+     * it had been clicked. `YYYY-MM-DD`, matching {@link setRange} rather
+     * than the picker's `format`. `null` clears it, with `reason:
+     * 'manual-clear'`.
+     *
+     * Setting the date the picker already has does nothing and fires no
+     * event, so a wrapper can pass its value down on every update without an
+     * echo. A date the picker would not let you click — outside
+     * `minDate`/`maxDate`, or disabled — is refused with a warning. No effect
+     * outside `'basic'` mode.
+     */
+    setDate(date: string | null): void;
+
+    /**
+     * Show a month without changing the selection. `month` is **1-indexed**
+     * (9 = Poush), matching `YYYY-MM-DD` strings. A popup picker that has
+     * not been opened yet opens on it. Out-of-range values are refused with
+     * a warning.
+     */
+    goTo(year: number, month: number): void;
+
+    /**
+     * Remove the picker: its calendars, the listeners it added, and what it
+     * put on its elements (classes, `data-ap-*`, a placeholder it set). The
+     * input's value is left alone. Call it when a component unmounts. Safe to
+     * call twice; the picker does nothing afterwards.
+     */
+    destroy(): void;
+
+    /**
      * Internal. Called by the shared document click listener so a click can be
      * routed to the instance owning the calendar. Not intended to be called
      * directly.
@@ -158,6 +200,9 @@ declare class NepaliDatePicker {
 }
 
 declare namespace NepaliDatePicker {
+    /** What the constructor attaches to. */
+    type Target = string | Element | ArrayLike<Element>;
+
     /** Date formats accepted for input and produced for output. */
     type DateFormat =
         | 'YYYY-MM-DD'

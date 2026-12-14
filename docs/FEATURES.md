@@ -106,6 +106,7 @@ Current feature status and planned enhancements.
 | DOM event dispatching (input, change) | ✅ Done | v2.6.0 |
 | Custom event (nepali-date-change) | ✅ Done | v2.6.0 |
 | Framework integration | ✅ Done | v2.6.0 |
+| Element targets, `getDate`/`setDate`, `goTo`, `destroy()` | ✅ Done | v2.16.0 |
 | Time selection | ⬜ Planned | — |
 | Age calculation | ⬜ Planned | — |
 | Dynamic constraint updates | ⬜ Planned | — |
